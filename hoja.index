@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hoja de Ruta Reestructurada (11 Dic 2026 – 09 Abr 2027)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            letiBlue: '#003DA5',
+            letiRed: '#C8102E',
+            letiGrayText: '#666666',
+            letiBorder: '#EDEDED',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background-color: #FFFFFF;
+      color: #1A1A1A;
+    }
+
+    /* Transiciones suaves para filtros y tarjetas */
+    .phase-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .phase-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -6px rgba(0, 61, 165, 0.12);
+    }
+
+    /* Estilos de impresión / exportación PDF */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+      body {
+        background-color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+      }
+      .phase-row, .phase-card {
+        display: block !important;
+      }
+      table.phase-table {
+        display: table !important;
+      }
+      tr.phase-row {
+        display: table-row !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-[#1A1A1A] antialiased selection:bg-[#003DA5] selection:text-white">
+
+  <!-- Barra superior de controles ejecutivos (oculta al imprimir) -->
+  <div class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#EDEDED]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identificador institucional -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5">
+          <span class="w-3 h-7 rounded-sm bg-[#003DA5] inline-block"></span>
+          <span class="w-3 h-7 rounded-sm bg-[#C8102E] inline-block"></span>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#003DA5] block">Grupo LETI · UNEXPO</span>
+          <span class="text-xs text-[#666666]">Monitoreo de Estabilidad IoT</span>
+        </div>
+      </div>
+
+      <!-- Controles de vista e impresión -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Selector de vista de hoja de ruta -->
+        <div class="inline-flex rounded-lg border border-[#EDEDED] bg-white p-0.5" role="group" aria-label="Modo de visualización">
+          <button id="btnViewBoth" onclick="setDisplayMode('both')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-[#003DA5] text-white transition">
+            Vista Completa
+          </button>
+          <button id="btnViewCards" onclick="setDisplayMode('cards')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-[#666666] hover:text-[#003DA5] transition">
+            Línea de Tiempo
+          </button>
+          <button id="btnViewTable" onclick="setDisplayMode('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-[#666666] hover:text-[#003DA5] transition">
+            Tabla Ejecutiva
+          </button>
+        </div>
+
+        <!-- Botón Imprimir / Guardar PDF -->
+        <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C8102E] hover:bg-[#a50d25] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor Principal de Presentación -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+
+    <!-- ENCABEZADO / TÍTULO PRINCIPAL -->
+    <header class="rounded-2xl border-2 border-[#003DA5] bg-white overflow-hidden shadow-sm print-break-avoid">
+      <!-- Franja superior bicolor corporativa -->
+      <div class="h-2.5 w-full flex">
+        <div class="w-2/3 bg-[#003DA5]"></div>
+        <div class="w-1/3 bg-[#C8102E]"></div>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#003DA5] text-white">
+            Planificación de Pasantías · Grupo LETI / UNEXPO
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-[#C8102E] text-[#C8102E] bg-white">
+            <span class="w-2 h-2 rounded-full bg-[#C8102E]"></span>
+            Corte: 11 de diciembre de 2026
+          </span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#003DA5] tracking-tight mb-4">
+          Hoja de Ruta Reestructurada - Monitoreo de Estabilidad (Grupo LETI)
+        </h1>
+
+        <p class="text-sm sm:text-base text-[#1A1A1A] leading-relaxed bg-white border-l-4 border-[#C8102E] pl-4 py-1">
+          Con el cierre de pasantías el <strong>09 de abril de 2027</strong>, vacaciones del <strong>18 de diciembre de 2026 al 25 de enero de 2027</strong> (retornando ese mismo lunes 25 de enero) y reuniones de levantamiento todos los lunes desde el <strong>25 de enero hasta mediados de marzo</strong>, el margen útil de trabajo se concentra en dos tramos: <strong>se tienen 7 días efectivos antes de salir de vacaciones</strong> y <strong>11 semanas (del 25 de enero al 09 de abril)</strong> para entregar todo.
+        </p>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 1: AJUSTE DE ESTADO ACTUAL (11 DE DICIEMBRE DE 2026) -->
+    <section class="space-y-5 print-break-avoid">
+      <div class="flex items-center gap-3 border-b-2 border-[#003DA5] pb-2.5">
+        <span class="w-3.5 h-3.5 rounded-sm bg-[#C8102E] inline-block"></span>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#003DA5]">
+          Ajuste de Estado Actual (11 de diciembre de 2026)
+        </h2>
+      </div>
+
+      <p class="text-sm sm:text-base text-[#1A1A1A] font-medium">
+        A una semana del receso vacacional, la posición real del proyecto frente al cierre del <strong>09 de abril</strong> es la siguiente:
+      </p>
+
+      <!-- Tarjetas KPI / Indicadores Visuales -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Tarjeta 1: Situación real -->
+        <div class="rounded-xl border-2 border-[#003DA5] bg-white p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#003DA5]">Avance Real Consolidado</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#003DA5] text-white">~44,2 %</span>
+            </div>
+            <p class="text-sm text-[#1A1A1A] leading-relaxed">
+              <strong>Situación real:</strong> ~44,2 % de avance real consolidado (frente al 72,4 % reportado en la lámina).
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#EDEDED] flex items-center justify-between text-xs text-[#666666]">
+            <span>Real: <strong class="text-[#003DA5]">44,2 %</strong></span>
+            <span>Lámina: <strong class="text-[#666666]">72,4 %</strong></span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: Dónde deberías estar hoy -->
+        <div class="rounded-xl border-2 border-[#003DA5] bg-white p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#003DA5]">Meta Esperada a Hoy</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border border-[#003DA5] text-[#003DA5] bg-white">55 % – 58 %</span>
+            </div>
+            <p class="text-sm text-[#1A1A1A] leading-relaxed">
+              <strong>Dónde debería estar hoy:</strong> alrededor del <strong>55 % – 58 %</strong> para contar con holgura antes del receso y absorber sin contratiempos las 7 semanas de levantamiento continuo de enero a marzo.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#EDEDED] flex items-center justify-between text-xs text-[#666666]">
+            <span>Referencia ideal</span>
+            <span class="font-semibold text-[#003DA5]">Pre-receso Dic 2026</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Estado general -->
+        <div class="rounded-xl border-2 border-[#C8102E] bg-white p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#C8102E]">Diagnóstico de Brecha</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#C8102E] text-white">-11 % a -14 %</span>
+            </div>
+            <p class="text-sm text-[#1A1A1A] leading-relaxed">
+              <strong>Estado general:</strong> <strong>Atrasado (-11 % a -14 % respecto al ritmo ideal para cerrar el 09 de abril)</strong>, principalmente porque aún no se ha reestructurado la app ni compilado el APK con notificaciones push, y el levantamiento de información sigue abierto hasta mediados de marzo. Sin embargo, el tiempo restante tras regresar el 25 de enero es suficiente si se prioriza adecuadamente la reestructuración.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#EDEDED] flex items-center justify-between text-xs">
+            <span class="font-semibold text-[#C8102E]">Requiere priorización</span>
+            <span class="text-[#666666]">Viable al 09 Abr 2027</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra Comparativa Visual: 44,2% Real vs 55%-58% Ideal hoy vs 72,4% Reportado -->
+      <div class="rounded-xl border border-[#EDEDED] bg-white p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-[#003DA5]">
+            Comparativa Visual de Posición al 11 de Diciembre de 2026
+          </h3>
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[#003DA5]">
+              <span class="w-3 h-3 rounded-sm bg-[#003DA5] inline-block"></span>
+              44,2 % Real Consolidado
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[#C8102E]">
+              <span class="w-3 h-3 rounded-sm bg-[#C8102E] inline-block"></span>
+              55 % – 58 % Ideal Hoy (Brecha -11 % a -14 %)
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-[#666666]">
+              <span class="w-3 h-3 rounded-sm border-2 border-[#666666] bg-white inline-block"></span>
+              72,4 % Reportado en Lámina
+            </span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Fila 1: Real Consolidado -->
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-[#003DA5]">Situación real consolidada</span>
+              <span class="text-[#003DA5] font-bold">44,2 %</span>
+            </div>
+            <div class="w-full h-4 bg-white border border-[#EDEDED] rounded-full overflow-hidden">
+              <div class="h-full bg-[#003DA5] rounded-full" style="width: 44.2%;"></div>
+            </div>
+          </div>
+
+          <!-- Fila 2: Ideal Hoy -->
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-[#C8102E]">Dónde debería estar hoy (meta esperada)</span>
+              <span class="text-[#C8102E] font-bold">55 % – 58 %</span>
+            </div>
+            <div class="w-full h-4 bg-white border border-[#EDEDED] rounded-full overflow-hidden relative">
+              <div class="h-full bg-[#003DA5]/25 rounded-l-full inline-block" style="width: 44.2%;"></div>
+              <div class="h-full bg-[#C8102E] rounded-r-full inline-block -ml-1" style="width: 13.8%;"></div>
+            </div>
+          </div>
+
+          <!-- Fila 3: Reportado en lámina -->
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-[#666666]">Reportado en lámina (Octavo Avance)</span>
+              <span class="text-[#666666] font-bold">72,4 %</span>
+            </div>
+            <div class="w-full h-4 bg-white border border-[#EDEDED] rounded-full overflow-hidden">
+              <div class="h-full bg-[#666666] rounded-full" style="width: 72.4%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: HOJA DE RUTA REESTRUCTURADA (11 DIC 2026 – 09 ABR 2027) -->
+    <section class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#003DA5] pb-2.5">
+        <div class="flex items-center gap-3">
+          <span class="w-3.5 h-3.5 rounded-sm bg-[#003DA5] inline-block"></span>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#003DA5]">
+            Hoja de Ruta Reestructurada (11 Dic 2026 – 09 Abr 2027)
+          </h2>
+        </div>
+
+        <!-- Filtros rápidos por fase (no imprimibles) -->
+        <div class="no-print flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por fase">
+          <button onclick="filterPhase('all')" data-filter="all" class="filter-btn px-3 py-1 rounded-full text-xs font-bold bg-[#003DA5] text-white border border-[#003DA5] transition cursor-pointer">
+            Todas las Fases
+          </button>
+          <button onclick="filterPhase('1')" data-filter="1" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#003DA5] border border-[#EDEDED] hover:border-[#003DA5] transition cursor-pointer">
+            Fase 1 (50 %)
+          </button>
+          <button onclick="filterPhase('2')" data-filter="2" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#003DA5] border border-[#EDEDED] hover:border-[#003DA5] transition cursor-pointer">
+            Fase 2 (50 %)
+          </button>
+          <button onclick="filterPhase('3')" data-filter="3" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#003DA5] border border-[#EDEDED] hover:border-[#003DA5] transition cursor-pointer">
+            Fase 3 (78 %)
+          </button>
+          <button onclick="filterPhase('4')" data-filter="4" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#003DA5] border border-[#EDEDED] hover:border-[#003DA5] transition cursor-pointer">
+            Fase 4 (90 %)
+          </button>
+          <button onclick="filterPhase('5')" data-filter="5" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#003DA5] border border-[#EDEDED] hover:border-[#003DA5] transition cursor-pointer">
+            Fase 5 (100 %)
+          </button>
+        </div>
+      </div>
+
+      <!-- BARRA DE PROGRESO ESCALONADA INTERACTIVA (44,2% -> 50% -> 50% -> 78% -> 90% -> 100%) -->
+      <div class="rounded-xl border border-[#003DA5] bg-white p-5 shadow-sm print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#003DA5]">
+            Trayectoria de Meta Real Acumulada (44,2 % → 100 %)
+          </span>
+          <span id="activeStepLabel" class="text-xs font-semibold text-[#C8102E]">
+            Punto de partida: 44,2 % · Cierre 09 Abr 2027: 100 %
+          </span>
+        </div>
+
+        <!-- Escalones interactivos -->
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+          <!-- Inicio -->
+          <button onclick="filterPhase('all')" class="text-left p-3 rounded-lg border border-[#EDEDED] bg-white hover:border-[#003DA5] transition cursor-pointer">
+            <div class="text-[11px] font-semibold text-[#666666]">Hoy (11 Dic)</div>
+            <div class="text-lg font-extrabold text-[#003DA5]">44,2 %</div>
+            <div class="w-full h-2 bg-[#EDEDED] rounded-full mt-1.5 overflow-hidden">
+              <div class="h-full bg-[#003DA5]" style="width: 44.2%;"></div>
+            </div>
+          </button>
+
+          <!-- Fase 1 -->
+          <button onclick="filterPhase('1')" class="text-left p-3 rounded-lg border-2 border-[#C8102E] bg-white hover:shadow-sm transition cursor-pointer">
+            <div class="text-[11px] font-bold text-[#C8102E]">Fase 1 · 17 Dic</div>
+            <div class="text-lg font-extrabold text-[#C8102E]">50 %</div>
+            <div class="w-full h-2 bg-[#EDEDED] rounded-full mt-1.5 overflow-hidden">
+              <div class="h-full bg-[#C8102E]" style="width: 50%;"></div>
+            </div>
+          </button>
+
+          <!-- Fase 2 -->
+          <button onclick="filterPhase('2')" class="text-left p-3 rounded-lg border border-[#EDEDED] bg-white hover:border-[#003DA5] transition cursor-pointer">
+            <div class="text-[11px] font-semibold text-[#666666]">Fase 2 · 24 Ene</div>
+            <div class="text-lg font-extrabold text-[#003DA5]">50 %</div>
+            <div class="w-full h-2 bg-[#EDEDED] rounded-full mt-1.5 overflow-hidden">
+              <div class="h-full bg-[#003DA5]" style="width: 50%;"></div>
+            </div>
+          </button>
+
+          <!-- Fase 3 -->
+          <button onclick="filterPhase('3')" class="text-left p-3 rounded-lg border-2 border-[#003DA5] bg-white hover:shadow-sm transition cursor-pointer">
+            <div class="text-[11px] font-bold text-[#003DA5]">Fase 3 · 15 Mar</div>
+            <div class="text-lg font-extrabold text-[#003DA5]">78 %</div>
+            <div class="w-full h-2 bg-[#EDEDED] rounded-full mt-1.5 overflow-hidden">
+              <div class="h-full bg-[#003DA5]" style="width: 78%;"></div>
+            </div>
+          </button>
+
+          <!-- Fase 4 -->
+          <button onclick="filterPhase('4')" class="text-left p-3 rounded-lg border border-[#EDEDED] bg-white hover:border-[#003DA5] transition cursor-pointer">
+            <div class="text-[11px] font-semibold text-[#666666]">Fase 4 · 29 Mar</div>
+            <div class="text-lg font-extrabold text-[#003DA5]">90 %</div>
+            <div class="w-full h-2 bg-[#EDEDED] rounded-full mt-1.5 overflow-hidden">
+              <div class="h-full bg-[#003DA5]" style="width: 90%;"></div>
+            </div>
+          </button>
+
+          <!-- Fase 5 -->
+          <button onclick="filterPhase('5')" class="text-left p-3 rounded-lg border-2 border-[#C8102E] bg-white hover:shadow-sm transition cursor-pointer">
+            <div class="text-[11px] font-bold text-[#C8102E]">Fase 5 · 09 Abr</div>
+            <div class="text-lg font-extrabold text-[#C8102E]">100 %</div>
+            <div class="w-full h-2 bg-[#EDEDED] rounded-full mt-1.5 overflow-hidden">
+              <div class="h-full bg-[#C8102E]" style="width: 100%;"></div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- BLOQUE A: LÍNEA DE TIEMPO VISUAL / TARJETAS DE FASE -->
+      <div id="cardsContainer" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-[#003DA5]">
+            Línea de Tiempo por Fases
+          </h3>
+          <span class="text-xs text-[#666666]">5 Fases · 11 Dic 2026 – 09 Abr 2027</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <!-- Tarjeta Fase 1 -->
+          <article data-phase="1" class="phase-card print-break-avoid rounded-xl border-2 border-[#C8102E] bg-white p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#C8102E] text-white">
+                  11 Dic – 17 Dic 2026 (7 días)
+                </span>
+                <span class="text-sm font-extrabold text-[#C8102E] border border-[#C8102E] px-2.5 py-0.5 rounded-full">
+                  Meta Real: 50 %
+                </span>
+              </div>
+              <h4 class="text-base font-extrabold text-[#003DA5] mb-3">
+                Fase 1: Cierre Pre-Vacaciones
+              </h4>
+              <ul class="space-y-2 text-xs sm:text-sm text-[#1A1A1A] mb-4">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#C8102E] font-bold mt-0.5">•</span>
+                  <span>Dejar compilando el APK en GitHub Actions y probar notificaciones push (FCM) en dispositivo Android.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#C8102E] font-bold mt-0.5">•</span>
+                  <span>Definir la estructura modular de la nueva app (separando conexión a PostgreSQL, autenticación SSO y vistas) para evitar rehacer pantallas cada semana.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#C8102E] font-bold mt-0.5">•</span>
+                  <span>Dejar lista la guía de preguntas para el lunes 25 de enero.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#EDEDED] text-xs text-[#1A1A1A] leading-relaxed">
+              <strong class="text-[#C8102E]">Sprint crítico corto:</strong> Se tienen 7 días efectivos antes de vacaciones; se debe priorizar desbloquear el APK y dejar la base técnica limpia.
+            </div>
+          </article>
+
+          <!-- Tarjeta Fase 2 -->
+          <article data-phase="2" class="phase-card print-break-avoid rounded-xl border-2 border-[#003DA5] bg-white p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#003DA5] text-white">
+                  18 Dic 2026 – 24 Ene 2027
+                </span>
+                <span class="text-sm font-extrabold text-[#003DA5] border border-[#003DA5] px-2.5 py-0.5 rounded-full">
+                  Meta Real: 50 %
+                </span>
+              </div>
+              <h4 class="text-base font-extrabold text-[#003DA5] mb-3">
+                Fase 2: Vacaciones / Receso
+              </h4>
+              <ul class="space-y-2 text-xs sm:text-sm text-[#1A1A1A] mb-4">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#003DA5] font-bold mt-0.5">•</span>
+                  <span>Pausa operativa de pasantías (sin entregas formales a Grupo LETI).</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#003DA5] font-bold mt-0.5">•</span>
+                  <span><em>Opcional ligero:</em> avanzar borrador del Capítulo III del informe de UNEXPO o bocetos de pantallas sin presión.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#EDEDED] text-xs text-[#1A1A1A] leading-relaxed">
+              <strong class="text-[#003DA5]">Pausa programada:</strong> El tiempo no corre en contra en cuanto a entregas a la empresa, pero llegar con el Capítulo III adelantado dará margen en marzo y abril.
+            </div>
+          </article>
+
+          <!-- Tarjeta Fase 3 -->
+          <article data-phase="3" class="phase-card print-break-avoid rounded-xl border-2 border-[#003DA5] bg-white p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#003DA5] text-white">
+                  25 Ene – 15 Mar 2027 (Reuniones los lunes)
+                </span>
+                <span class="text-sm font-extrabold text-[#003DA5] border border-[#003DA5] px-2.5 py-0.5 rounded-full">
+                  Meta Real: 78 %
+                </span>
+              </div>
+              <h4 class="text-base font-extrabold text-[#003DA5] mb-3">
+                Fase 3: Levantamiento y Reingeniería
+              </h4>
+              <ul class="space-y-2 text-xs sm:text-sm text-[#1A1A1A] mb-4">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#003DA5] font-bold mt-0.5">•</span>
+                  <span><strong>25 Ene – 15 Feb:</strong> Reuniones de los lunes; rehacer la aplicación (Web + APK) con SSO, vistas de cámaras Natural y Acelerada, gráficas y filtros adaptados a los nuevos requerimientos.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#003DA5] font-bold mt-0.5">•</span>
+                  <span><strong>16 Feb – 15 Mar:</strong> Cerrar levantamiento de infraestructura (20/20 %), integrar dataloggers/sensores, avanzar migración a servidor privado, validar reportes PDF/Excel y sacar APK estable.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#EDEDED] text-xs text-[#1A1A1A] leading-relaxed">
+              <strong class="text-[#003DA5]">Tramo de mayor carga:</strong> Coincide con las reuniones semanales de levantamiento y la reconstrucción de la app; exige iteraciones rápidas cada lunes.
+            </div>
+          </article>
+
+          <!-- Tarjeta Fase 4 -->
+          <article data-phase="4" class="phase-card print-break-avoid rounded-xl border-2 border-[#003DA5] bg-white p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#003DA5] text-white">
+                  16 Mar – 29 Mar 2027 (2 semanas)
+                </span>
+                <span class="text-sm font-extrabold text-[#003DA5] border border-[#003DA5] px-2.5 py-0.5 rounded-full">
+                  Meta Real: 90 %
+                </span>
+              </div>
+              <h4 class="text-base font-extrabold text-[#003DA5] mb-3">
+                Fase 4: Pruebas en Campo y Predictivo
+              </h4>
+              <ul class="space-y-2 text-xs sm:text-sm text-[#1A1A1A] mb-4">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#003DA5] font-bold mt-0.5">•</span>
+                  <span>Pruebas en campo con datos reales continuos.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#003DA5] font-bold mt-0.5">•</span>
+                  <span>Configurar umbrales/reglas predictivas de temperatura y humedad y probar alertas push + canales corporativos (Teams/correo Office 365).</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#003DA5] font-bold mt-0.5">•</span>
+                  <span>Corregir últimos fallos del APK y de la web.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#EDEDED] text-xs text-[#1A1A1A] leading-relaxed">
+              <strong class="text-[#003DA5]">Ventana de estabilización:</strong> Clave para tener evidencia real para el informe y dejar el sistema operativo antes de la recta final.
+            </div>
+          </article>
+
+          <!-- Tarjeta Fase 5 -->
+          <article data-phase="5" class="phase-card print-break-avoid rounded-xl border-2 border-[#C8102E] bg-white p-5 flex flex-col justify-between md:col-span-2 xl:col-span-2">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#C8102E] text-white">
+                  30 Mar – 09 Abr 2027 (Últimas 2 semanas)
+                </span>
+                <span class="text-sm font-extrabold text-[#C8102E] border border-[#C8102E] px-2.5 py-0.5 rounded-full">
+                  Meta Real: 100 %
+                </span>
+              </div>
+              <h4 class="text-base font-extrabold text-[#003DA5] mb-3">
+                Fase 5: Cierre de Pasantías y Entrega
+              </h4>
+              <ul class="space-y-2 text-xs sm:text-sm text-[#1A1A1A] mb-4">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#C8102E] font-bold mt-0.5">•</span>
+                  <span>Finalizar informe de pasantías (Capítulos III, IV y V para UNEXPO).</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#C8102E] font-bold mt-0.5">•</span>
+                  <span>Entregar versión final funcional (Web + APK), documentación técnica/usuario y cierre formal con Grupo LETI el <strong>09 de abril</strong>.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-[#EDEDED] text-xs text-[#1A1A1A] leading-relaxed">
+              <strong class="text-[#C8102E]">Cierre estricto:</strong> Se deben dejar los últimos días libres de cambios grandes de código para concentrar esfuerzos en documentación, pruebas finales y entrega.
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- BLOQUE B: TABLA ESTRUCTURADA EXACTA -->
+      <div id="tableContainer" class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-[#003DA5]">
+            Matriz Ejecutiva de Fases, Hitos y Justificación
+          </h3>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border-2 border-[#003DA5] bg-white shadow-sm">
+          <table class="phase-table min-w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-[#003DA5] text-white text-xs sm:text-sm font-bold uppercase tracking-wider">
+                <th class="py-3.5 px-4 border-r border-white/20 w-[17%]">Fase</th>
+                <th class="py-3.5 px-4 border-r border-white/20 w-[16%]">Fechas</th>
+                <th class="py-3.5 px-4 border-r border-white/20 w-[35%]">Hitos Clave y Entregables</th>
+                <th class="py-3.5 px-3 border-r border-white/20 text-center w-[9%]">Meta Real</th>
+                <th class="py-3.5 px-4 w-[23%]">Estado / Justificación</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EDEDED] text-xs sm:text-sm text-[#1A1A1A]">
+              <!-- Fila 1 -->
+              <tr data-phase="1" class="phase-row print-break-avoid align-top bg-white hover:bg-[#003DA5]/[0.02]">
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-bold text-[#003DA5]">
+                  Fase 1: Cierre Pre-Vacaciones
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-semibold text-[#1A1A1A]">
+                  11 Dic – 17 Dic 2026 <span class="text-[#666666] font-normal italic block sm:inline">(7 días)</span>
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED]">
+                  <ul class="space-y-1.5">
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#C8102E] font-bold">•</span>
+                      <span>Dejar compilando el APK en GitHub Actions y probar notificaciones push (FCM) en dispositivo Android.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#C8102E] font-bold">•</span>
+                      <span>Definir la estructura modular de la nueva app (separando conexión a PostgreSQL, autenticación SSO y vistas) para evitar rehacer pantallas cada semana.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#C8102E] font-bold">•</span>
+                      <span>Dejar lista la guía de preguntas para el lunes 25 de enero.</span>
+                    </li>
+                  </ul>
+                </td>
+                <td class="py-4 px-3 border-r border-[#EDEDED] text-center">
+                  <span class="inline-block px-2.5 py-1 rounded-full font-extrabold text-xs bg-[#C8102E] text-white">
+                    50 %
+                  </span>
+                </td>
+                <td class="py-4 px-4 leading-relaxed">
+                  <strong class="text-[#C8102E]">Sprint crítico corto:</strong> Se tienen 7 días efectivos antes de vacaciones; se debe priorizar desbloquear el APK y dejar la base técnica limpia.
+                </td>
+              </tr>
+
+              <!-- Fila 2 -->
+              <tr data-phase="2" class="phase-row print-break-avoid align-top bg-white hover:bg-[#003DA5]/[0.02]">
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-bold text-[#003DA5]">
+                  Fase 2: Vacaciones / Receso
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-semibold text-[#1A1A1A]">
+                  18 Dic 2026 – 24 Ene 2027
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED]">
+                  <ul class="space-y-1.5">
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#003DA5] font-bold">•</span>
+                      <span>Pausa operativa de pasantías (sin entregas formales a Grupo LETI).</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#003DA5] font-bold">•</span>
+                      <span><em>Opcional ligero:</em> avanzar borrador del Capítulo III del informe de UNEXPO o bocetos de pantallas sin presión.</span>
+                    </li>
+                  </ul>
+                </td>
+                <td class="py-4 px-3 border-r border-[#EDEDED] text-center">
+                  <span class="inline-block px-2.5 py-1 rounded-full font-extrabold text-xs border border-[#003DA5] text-[#003DA5] bg-white">
+                    50 %
+                  </span>
+                </td>
+                <td class="py-4 px-4 leading-relaxed">
+                  <strong class="text-[#003DA5]">Pausa programada:</strong> El tiempo no corre en contra en cuanto a entregas a la empresa, pero llegar con el Capítulo III adelantado dará margen en marzo y abril.
+                </td>
+              </tr>
+
+              <!-- Fila 3 -->
+              <tr data-phase="3" class="phase-row print-break-avoid align-top bg-white hover:bg-[#003DA5]/[0.02]">
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-bold text-[#003DA5]">
+                  Fase 3: Levantamiento y Reingeniería
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-semibold text-[#1A1A1A]">
+                  25 Ene – 15 Mar 2027 <span class="text-[#666666] font-normal italic block sm:inline">(Reuniones los lunes)</span>
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED]">
+                  <ul class="space-y-1.5">
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#003DA5] font-bold">•</span>
+                      <span><strong>25 Ene – 15 Feb:</strong> Reuniones de los lunes; rehacer la aplicación (Web + APK) con SSO, vistas de cámaras Natural y Acelerada, gráficas y filtros adaptados a los nuevos requerimientos.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#003DA5] font-bold">•</span>
+                      <span><strong>16 Feb – 15 Mar:</strong> Cerrar levantamiento de infraestructura (20/20 %), integrar dataloggers/sensores, avanzar migración a servidor privado, validar reportes PDF/Excel y sacar APK estable.</span>
+                    </li>
+                  </ul>
+                </td>
+                <td class="py-4 px-3 border-r border-[#EDEDED] text-center">
+                  <span class="inline-block px-2.5 py-1 rounded-full font-extrabold text-xs bg-[#003DA5] text-white">
+                    78 %
+                  </span>
+                </td>
+                <td class="py-4 px-4 leading-relaxed">
+                  <strong class="text-[#003DA5]">Tramo de mayor carga:</strong> Coincide con las reuniones semanales de levantamiento y la reconstrucción de la app; exige iteraciones rápidas cada lunes.
+                </td>
+              </tr>
+
+              <!-- Fila 4 -->
+              <tr data-phase="4" class="phase-row print-break-avoid align-top bg-white hover:bg-[#003DA5]/[0.02]">
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-bold text-[#003DA5]">
+                  Fase 4: Pruebas en Campo y Predictivo
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-semibold text-[#1A1A1A]">
+                  16 Mar – 29 Mar 2027 <span class="text-[#666666] font-normal italic block sm:inline">(2 semanas)</span>
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED]">
+                  <ul class="space-y-1.5">
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#003DA5] font-bold">•</span>
+                      <span>Pruebas en campo con datos reales continuos.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#003DA5] font-bold">•</span>
+                      <span>Configurar umbrales/reglas predictivas de temperatura y humedad y probar alertas push + canales corporativos (Teams/correo Office 365).</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#003DA5] font-bold">•</span>
+                      <span>Corregir últimos fallos del APK y de la web.</span>
+                    </li>
+                  </ul>
+                </td>
+                <td class="py-4 px-3 border-r border-[#EDEDED] text-center">
+                  <span class="inline-block px-2.5 py-1 rounded-full font-extrabold text-xs bg-[#003DA5] text-white">
+                    90 %
+                  </span>
+                </td>
+                <td class="py-4 px-4 leading-relaxed">
+                  <strong class="text-[#003DA5]">Ventana de estabilización:</strong> Clave para tener evidencia real para el informe y dejar el sistema operativo antes de la recta final.
+                </td>
+              </tr>
+
+              <!-- Fila 5 -->
+              <tr data-phase="5" class="phase-row print-break-avoid align-top bg-white hover:bg-[#003DA5]/[0.02]">
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-bold text-[#003DA5]">
+                  Fase 5: Cierre de Pasantías y Entrega
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED] font-semibold text-[#1A1A1A]">
+                  30 Mar – 09 Abr 2027 <span class="text-[#666666] font-normal italic block sm:inline">(Últimas 2 semanas)</span>
+                </td>
+                <td class="py-4 px-4 border-r border-[#EDEDED]">
+                  <ul class="space-y-1.5">
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#C8102E] font-bold">•</span>
+                      <span>Finalizar informe de pasantías (Capítulos III, IV y V para UNEXPO).</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                      <span class="text-[#C8102E] font-bold">•</span>
+                      <span>Entregar versión final funcional (Web + APK), documentación técnica/usuario y cierre formal con Grupo LETI el <strong>09 de abril</strong>.</span>
+                    </li>
+                  </ul>
+                </td>
+                <td class="py-4 px-3 border-r border-[#EDEDED] text-center">
+                  <span class="inline-block px-2.5 py-1 rounded-full font-extrabold text-xs bg-[#C8102E] text-white">
+                    100 %
+                  </span>
+                </td>
+                <td class="py-4 px-4 leading-relaxed">
+                  <strong class="text-[#C8102E]">Cierre estricto:</strong> Se deben dejar los últimos días libres de cambios grandes de código para concentrar esfuerzos en documentación, pruebas finales y entrega.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: CLAVES PARA LLEGAR BIEN AL 09 DE ABRIL -->
+    <section class="space-y-4 print-break-avoid">
+      <div class="flex items-center gap-3 border-b-2 border-[#C8102E] pb-2.5">
+        <span class="w-3.5 h-3.5 rounded-sm bg-[#C8102E] inline-block"></span>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#003DA5]">
+          Claves para Llegar Bien al 09 de Abril
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Clave 1: Borde Azul Corporativo -->
+        <div class="rounded-xl border-2 border-[#003DA5] bg-white p-5 sm:p-6 shadow-sm flex items-start gap-4">
+          <div class="shrink-0 w-9 h-9 rounded-lg bg-[#003DA5] text-white font-extrabold flex items-center justify-center text-sm">
+            01
+          </div>
+          <p class="text-sm text-[#1A1A1A] leading-relaxed">
+            <strong class="text-[#003DA5]">No se debe dejar la ingeniería de la app para enero:</strong> Se debe estructurar el nuevo proyecto antes del 18 de diciembre y completarlo entre el 25 de enero y mediados de febrero, aprovechando cada reunión de los lunes para ajustar campos y reglas sobre una base ya armada.
+          </p>
+        </div>
+
+        <!-- Clave 2: Borde Rojo Corporativo -->
+        <div class="rounded-xl border-2 border-[#C8102E] bg-white p-5 sm:p-6 shadow-sm flex items-start gap-4">
+          <div class="shrink-0 w-9 h-9 rounded-lg bg-[#C8102E] text-white font-extrabold flex items-center justify-center text-sm">
+            02
+          </div>
+          <p class="text-sm text-[#1A1A1A] leading-relaxed">
+            <strong class="text-[#C8102E]">Proteger las dos últimas semanas (30 Mar – 09 Abr):</strong> Si el desarrollo se extiende más allá de finales de marzo, no quedará margen para redactar y revisar el informe de UNEXPO antes del 09 de abril.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pie de página ejecutivo -->
+    <footer class="pt-4 border-t border-[#EDEDED] flex flex-wrap items-center justify-between gap-2 text-xs text-[#666666]">
+      <span>Monitoreo de Estabilidad IoT · Grupo LETI & UNEXPO</span>
+      <span>Cronograma Reestructurado: 11 Dic 2026 – 09 Abr 2027</span>
+    </footer>
+  </main>
+
+  <script>
+    // Filtrado interactivo por fase
+    function filterPhase(phaseId) {
+      const cards = document.querySelectorAll('.phase-card');
+      const rows = document.querySelectorAll('.phase-row');
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const activeStepLabel = document.getElementById('activeStepLabel');
+
+      const stepDescriptions = {
+        all: 'Punto de partida: 44,2 % · Cierre 09 Abr 2027: 100 %',
+        '1': 'Fase 1: Cierre Pre-Vacaciones (11 Dic – 17 Dic 2026) · Meta Real: 50 %',
+        '2': 'Fase 2: Vacaciones / Receso (18 Dic 2026 – 24 Ene 2027) · Meta Real: 50 %',
+        '3': 'Fase 3: Levantamiento y Reingeniería (25 Ene – 15 Mar 2027) · Meta Real: 78 %',
+        '4': 'Fase 4: Pruebas en Campo y Predictivo (16 Mar – 29 Mar 2027) · Meta Real: 90 %',
+        '5': 'Fase 5: Cierre de Pasantías y Entrega (30 Mar – 09 Abr 2027) · Meta Real: 100 %',
+      };
+
+      activeStepLabel.textContent = stepDescriptions[phaseId] || stepDescriptions.all;
+
+      // Actualizar estado visual de botones de filtro
+      filterButtons.forEach((btn) => {
+        const isSelected = btn.getAttribute('data-filter') === phaseId;
+        if (isSelected) {
+          btn.classList.remove('bg-white', 'text-[#003DA5]', 'border-[#EDEDED]', 'font-semibold');
+          btn.classList.add('bg-[#003DA5]', 'text-white', 'border-[#003DA5]', 'font-bold');
+        } else {
+          btn.classList.remove('bg-[#003DA5]', 'text-white', 'border-[#003DA5]', 'font-bold');
+          btn.classList.add('bg-white', 'text-[#003DA5]', 'border-[#EDEDED]', 'font-semibold');
+        }
+      });
+
+      // Mostrar u ocultar tarjetas
+      cards.forEach((card) => {
+        if (phaseId === 'all' || card.getAttribute('data-phase') === phaseId) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // Mostrar u ocultar filas de tabla
+      rows.forEach((row) => {
+        if (phaseId === 'all' || row.getAttribute('data-phase') === phaseId) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    // Cambiar modo de visualización (Vista Completa / Línea de Tiempo / Tabla Ejecutiva)
+    function setDisplayMode(mode) {
+      const cardsContainer = document.getElementById('cardsContainer');
+      const tableContainer = document.getElementById('tableContainer');
+      const btnBoth = document.getElementById('btnViewBoth');
+      const btnCards = document.getElementById('btnViewCards');
+      const btnTable = document.getElementById('btnViewTable');
+
+      const buttons = [
+        { el: btnBoth, active: mode === 'both' },
+        { el: btnCards, active: mode === 'cards' },
+        { el: btnTable, active: mode === 'table' },
+      ];
+
+      buttons.forEach(({ el, active }) => {
+        if (active) {
+          el.classList.add('bg-[#003DA5]', 'text-white');
+          el.classList.remove('text-[#666666]');
+        } else {
+          el.classList.remove('bg-[#003DA5]', 'text-white');
+          el.classList.add('text-[#666666]');
+        }
+      });
+
+      if (mode === 'both') {
+        cardsContainer.style.display = '';
+        tableContainer.style.display = '';
+      } else if (mode === 'cards') {
+        cardsContainer.style.display = '';
+        tableContainer.style.display = 'none';
+      } else if (mode === 'table') {
+        cardsContainer.style.display = 'none';
+        tableContainer.style.display = '';
+      }
+    }
+  </script>
+</body>
+</html>
